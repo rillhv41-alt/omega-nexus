@@ -1,0 +1,11 @@
+# Allow only the reviewed public files.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/omega.py
+!/roles.py
+!/tests/
+!/tests/test_omega.py
+!/examples/
+!/examples/case.json

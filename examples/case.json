@@ -1,0 +1,8 @@
+{
+  "mission": "Évaluer une offre fictive d'atelier informatique. Identifier les contraintes et les données manquantes.",
+  "notes": [
+    "Une association fictive dispose d'une salle pendant deux heures le samedi.",
+    "Le coût de la salle est de 30 euros. Le tarif envisagé est de 12 euros par participant.",
+    "La salle peut accueillir huit personnes. Aucune inscription n'est confirmée."
+  ]
+}
