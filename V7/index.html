@@ -1,0 +1,100 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OMEGA Nexus • V7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#18253d;font:15px/1.5 system-ui,sans-serif}
+header{background:#11223a;color:white;padding:19px max(5%,calc((100% - 1140px)/2));display:flex;align-items:center;gap:12px}
+header b{font-size:19px;letter-spacing:1px}header span{margin-left:auto;color:#83eccf;font-size:13px}
+main{width:90%;max-width:1140px;margin:32px auto}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid #d5dce7;margin-bottom:26px}nav button{background:none;color:#52617a;border-radius:0;border-bottom:3px solid transparent;padding:12px 8px}nav .on{color:#006e63;border-color:#008779}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-1px;margin:0 0 10px}h2{font-size:19px;margin:0 0 10px}p{color:#52617a;margin:5px 0 16px}
+.grid{display:grid;grid-template-columns: minmax(0,2fr) minmax(240px,1fr);gap:22px;align-items:start}
+article,aside,dialog{padding:24px;border:1px solid #dce2eb;border-radius:16px;background:white;margin-bottom:16px;box-shadow:0 4px 12px #16305a05;overflow-wrap:anywhere}
+label{display:block;font-weight:650;margin-bottom:7px}input,textarea,select{width:100%;padding:12px;border:1px solid #c9d2e0;border-radius:9px;font:inherit;color:inherit;background:#fcfdff;margin-bottom:16px}
+textarea{resize:vertical;display:block}button{font:600 14px system-ui;cursor:pointer;background:#007669;color:white;border:0;border-radius:9px;padding:12px 17px}
+button:hover{filter:brightness(.91)}button:disabled{opacity:.45;cursor:default}.alt{background:#e8eff7;color:#233c5f}.stop{background:#ad3640}
+small,.tiny{color:#5d7087;font-size:13px}a{color:#006e63}strong{color:#007669}
+#team div{display:flex;justify-content:space-between;font-size:12px;font-weight:650;padding:9px 0;border-bottom:1px solid #edf0f5}.active{color:#007669;background:#e6fff7}
+#notice:not(:empty){background:#fff0c8;padding:12px;border-radius:8px;margin-bottom:15px;color:#653d06}
+pre{white-space:pre-wrap;font:inherit}dialog{margin:auto;max-width:min(460px,94vw);color:inherit}dialog::backdrop{background:#10203788}
+progress{width:100%;accent-color:#008779}#status{margin-bottom:20px}#status:empty{display:none}
+@media(max-width:750px){.grid{grid-template-columns:100%}article,aside{padding:16px}nav{gap:2px}main{width:94%}header b{font-size:15px}header span{font-size:11px}}
+</style>
+<header><svg width="35" height="35" viewBox="0 0 36 36"><path d="M4 29H13L5 17Q4 4 18 4Q32 4 31 17L23 29H32" fill="none" stroke="#76e5ca" stroke-width="4" stroke-linejoin="round"/></svg><b>OMEGA Nexus</b> V7 <span>● Mode manuel</span></header>
+<main><nav><button data-tab="mission" class="on">Mission</button><button data-tab="sources">Recherche</button><button data-tab="memory">Historique</button><button data-tab="report">Rapport</button></nav>
+<div id="notice" role="alert"></div><div id="status" role="status"></div>
+<div class="grid"><div>
+<section id="mission"><h1>Nouvelle mission</h1><p>Un seul cycle de dix agents. Aucun envoi de candidature.</p>
+<article><label for="goal">Objectif</label><textarea id="goal" rows="3" maxlength="800">Évaluer les pistes d’assistance informatique pour viser 100 € de chiffre d’affaires par semaine, avec 15 h disponibles et sans budget logiciel.</textarea>
+<label for="notes">Notes et sources</label><textarea id="notes" rows="6" maxlength="3500" placeholder="Colle tes notes ou ajoute des résultats depuis Recherche."></textarea>
+<div class="row"><button id="find" class="alt">+ Rechercher des sources</button><button id="sample" class="alt">Exemple fictif</button></div><br>
+<label for="model">Modèle Ollama local</label><select id="model"><option>qwen3.5:4b</option><option>qwen3:8b</option><option>qwen3.5:9b</option></select>
+<div class="row"><button id="start">Préparer l’analyse →</button><button hidden class="stop" id="stop">Arrêter après cet agent</button></div></article></section>
+<section hidden id="sources"><h1>Recherche Internet</h1><p>Seule la requête ci-dessous est transmise à SearXNG, qui interroge ses moteurs de recherche.</p>
+<article><label for="q">Requête</label><input id="q" maxlength="300" value="emploi assistance informatique temps partiel Romorantin Blois télétravail"><div class="row"><button id="go">Rechercher maintenant</button><button class="alt" id="back">Retour à la mission</button></div></article>
+<p id="info">Le contrôle HTTPS teste la disponibilité de la page. Vérifie toi-même l’employeur, la date et les conditions avant de retenir une offre.</p><div id="hits"></div></section>
+<section hidden id="memory"><h1>Historique local</h1><p>Relire une mission ne la relance jamais.</p><div id="list"></div></section>
+<section hidden id="report"><h1>Rapport</h1><p id="subtitle">Sélectionne une mission dans l’historique.</p><div id="results"></div></section>
+</div><div><aside><h2>Équipe</h2><p class="tiny">Un modèle partagé, un rôle à la fois.</p><div id="team"></div></aside>
+<aside><h2>Sur cet ordinateur</h2><p class="tiny">Mémoire SQLite locale. Aucun accès à Gmail ou à tes CV. Les brouillons restent à relire et à envoyer toi-même.</p><small id="count"></small></aside></div></div></main>
+<dialog id="approval"><h2>Autoriser une analyse</h2><p id="summary"></p><label for="confirm">Tape LANCER pour ce cycle</label><input id="confirm" autocomplete="off"><div class="row"><button id="cancel" class="alt">Annuler</button><button id="approve" disabled>Lancer une fois</button></div></dialog>
+<script nonce="__KEY__">
+const $=id=>document.getElementById(id), el=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n};
+function button(label,fn){let n=el('button',label);n.onclick=fn;return n}
+function tab(id){document.querySelectorAll('section').forEach(n=>n.hidden=n.id!==id);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n.dataset.tab===id));$('notice').textContent=''}
+document.querySelectorAll('nav button').forEach(n=>n.onclick=()=>tab(n.dataset.tab));
+async function api(action,data={}){
+ const r=await fetch('/'+action,{method:'POST',headers:{'X-Omega':'__KEY__','Content-Type':'application/json'},body:JSON.stringify(data)});
+ const v=await r.json();if(!r.ok)throw Error(v.error||'Recharge la page.');return v}
+function warn(e){$('notice').textContent=e.message||String(e)}
+$('find').onclick=()=>tab('sources');$('back').onclick=()=>tab('mission');
+$('sample').onclick=()=>{if(!$('notes').value||confirm('Remplacer les notes par un exemple fictif ?'))$('notes').value='Exemple fictif : atelier informatique de 2 heures, 8 places à 12 € et 30 € de frais de salle. Aucune inscription confirmée.'};
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('hits').replaceChildren();$('notice').textContent='Recherche en cours…';
+ try{const hits=await api('search',{query:$('q').value});$('notice').textContent=hits.length?'':'Aucun résultat HTTPS.';
+ for(const h of hits){
+ const card=el('article',''),link=el('a',h.title||h.url),row=el('div',''),label=el('small','Non contrôlé');
+ link.href=h.url;link.target='_blank';link.rel='noopener noreferrer';row.className='row';
+ const check=button('Contrôler le lien',async()=>{check.disabled=true;try{const {code}=await api('check',{url:h.url});label.textContent='HTTP '+code+(code>=200&&code<300?' · accessible':' · à vérifier')}catch(e){label.textContent=e.message}finally{check.disabled=false}});
+ check.className='alt';
+ const add=button('Ajouter aux notes',()=>{let value=[$('notes').value,h.title,h.url,h.excerpt,label.textContent].join('\n').trim();if(value.length>3500)return warn('Notes trop longues. Raccourcis-les avant cet ajout.');$('notes').value=value;add.disabled=true;add.textContent='Ajouté'});
+ row.append(check,add,label);card.append(link,el('p',h.excerpt),row);$('hits').append(card)}
+ }catch(e){warn(e)}finally{$('go').disabled=false}
+};
+function show(r){
+ tab('report');$('subtitle').textContent=r.model+' · '+r.status;$('results').replaceChildren();
+ const intro=el('article','');intro.append(el('h2',r.mission),el('pre',r.notes),button('Reprendre dans une nouvelle mission',()=>{
+ if($('notes').value&& !confirm('Remplacer le formulaire par cette mission ?'))return;
+ $('goal').value=r.mission;$('notes').value=r.notes;$('model').value=r.model;tab('mission')}));
+ $('results').append(intro);
+ for(const [role,text] of Object.entries(r.answers).reverse()){
+ let a=el('article','');a.append(el('strong',role),el('pre',text));
+ if(role==='NEXUS'){const draft=el('textarea','');draft.rows=7;draft.value=text;draft.setAttribute('aria-label','Brouillon modifiable');
+ a.replaceChildren(el('h2','NEXUS · Brouillon'),draft,button('Valider et copier ce texte',async()=>{if(!confirm('As-tu vérifié ce brouillon ? Le texte sera copié sans envoi.'))return;try{await navigator.clipboard.writeText(draft.value);a.append(el('p','Copié. Aucun message envoyé.'))}catch{draft.select();warn('Copie avec Ctrl+C.')}}))}
+ $('results').append(a)}
+}
+let timer;
+async function refresh(){
+ clearTimeout(timer);
+ const s=await api('state');$('team').replaceChildren();$('list').replaceChildren();
+ let i=0;for(const role of Object.keys(s.roles)){
+ i++;let line=el('div',role);line.title=s.roles[role];line.append(el('small',role===s.step?'En cours':String(i).padStart(2,'0')));if(role===s.step)line.className='active';$('team').append(line)}
+ $('count').textContent=s.history.length+' mission(s) en mémoire';
+ if(!s.history.length)$('list').append(el('p','Aucune mission enregistrée.'));
+ for(const h of s.history){let a=el('article','');a.append(el('small',h.created+' UTC · '+h.status),el('p',h.mission),button('Ouvrir',async()=>{try{show(await api('detail',{id:h.id}))}catch(e){warn(e)}}));$('list').append(a)}
+ $('start').disabled=s.busy;$('stop').hidden=!s.busy;$('status').textContent=s.busy?'Analyse en cours · '+s.step+' · arrêt disponible dans Mission':'';
+ if(s.busy)timer=setTimeout(()=>refresh().catch(warn),1800)
+}
+$('stop').onclick=async()=>{try{await api('stop');warn('Arrêt demandé. Le calcul actuel peut encore se terminer.')}catch(e){warn(e)}};
+$('start').onclick=()=>{
+ if(!$('goal').value.trim()||!$('notes').value.trim())return warn('Renseigne ton objectif et tes notes.');
+ $('summary').textContent='Les notes et l’objectif seront enregistrés sur ce PC et transmis à '+$('model').value+' via Ollama. Jusqu’à 10 appels. Fermer cet onglet ne stoppe pas un cycle lancé.';
+ $('confirm').value='';$('approve').disabled=true;$('approval').showModal()};
+$('cancel').onclick=()=>$('approval').close();
+$('confirm').oninput=()=>$('approve').disabled=$('confirm').value!=='LANCER';
+$('approve').onclick=async()=>{
+ $('approval').close();$('start').disabled=true;$('notice').textContent='';$('status').textContent='Démarrage…';
+ const req=api('run',{mission:$('goal').value,notes:$('notes').value,model:$('model').value,confirm:$('confirm').value});
+ timer=setTimeout(()=>refresh().catch(warn),500);
+ try{show(await req)}catch(e){warn(e)}finally{await refresh().catch(warn)}
+};
+refresh().catch(warn);
+</script></html>
